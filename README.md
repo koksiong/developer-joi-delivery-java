@@ -245,3 +245,7 @@ $ ./gradlew tasks
 ```
 
 > Note: We are currently using Java 25, which is the current LTS version.
+
+## Secure local development
+
+The seeded demo listens on loopback by default. API requests require authentication; the default username is `user101` and Spring Boot generates a random development password unless you set `SPRING_SECURITY_USER_PASSWORD` using a secure environment. Use the authenticated user's ID for cart requests. Browser write requests require a CSRF token. The single demo login is not a production identity provider; do not expose the app without TLS, a real user store, rate limiting, and deployment-specific access controls.

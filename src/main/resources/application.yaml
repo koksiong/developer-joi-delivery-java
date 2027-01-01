@@ -1,6 +1,9 @@
 spring:
   application:
     name: delivery
+  security:
+    user:
+      name: ${DELIVERY_USERNAME:user101}
   datasource:
     url: jdbc:h2:mem:joidelivery
     username: sa
@@ -10,3 +13,9 @@ spring:
     database-platform: org.hibernate.dialect.H2Dialect
     hibernate:
       ddl-auto: create
+# This seeded-data demo must not listen on public interfaces by default.
+server:
+  address: 127.0.0.1
+  error:
+    include-message: never
+    include-stacktrace: never

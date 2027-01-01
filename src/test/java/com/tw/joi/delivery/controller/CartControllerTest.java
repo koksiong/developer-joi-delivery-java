@@ -10,6 +10,8 @@ import com.tw.joi.delivery.dto.request.AddProductRequest;
 import com.tw.joi.delivery.service.CartService;
 import org.hamcrest.core.Is;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.test.context.support.WithMockUser;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
@@ -19,6 +21,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
 @WebMvcTest(CartController.class)
+@WithMockUser(username = "user101")
 public class CartControllerTest {
 
     @Autowired
@@ -41,10 +44,16 @@ public class CartControllerTest {
         ObjectWriter ow = mapper.writer().withDefaultPrettyPrinter();
         String requestJson=ow.writeValueAsString(addProductRequest );
 
-        mockMvc.perform(MockMvcRequestBuilders.post(url)
+        mockMvc.perform(MockMvcRequestBuilders.post(url).with(csrf())
                             .content(requestJson)
                             .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk());
+    }
+
+    @Test
+    void shouldRejectAnotherUsersCart() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.get("/cart/view").param("userId", "user102"))
+            .andExpect(status().isForbidden());
     }
 
     @Test
